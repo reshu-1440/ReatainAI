@@ -68,7 +68,7 @@ if not exist "data\processed\train.csv" (
 )
 if not exist "artifacts\retainai_model_v1.joblib" (
     echo       Training and evaluating RetainAI model v1...
-    ".venv\Scripts\python.exe" model.py
+    ".venv\Scripts\python.exe" -m src.train_models
     if errorlevel 1 exit /b 1
     ".venv\Scripts\python.exe" -m src.evaluate_model
     if errorlevel 1 exit /b 1

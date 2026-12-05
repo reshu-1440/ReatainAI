@@ -1,10 +1,10 @@
 # RetainAI — Exploratory Data Analysis (EDA) Report (`RET-010`)
 
-**Document ID:** `RET-010` | **Sprint:** 1 | **Reproducible Code:** `EDA.py` $\rightarrow$ `src/eda_analysis.py` | **Status:** Completed  
+**Document ID:** `RET-010` | **Sprint:** 1 | **Reproducible Code:** `src/eda_analysis.py` | **Status:** Completed  
 
 ## 1. Visual Artifacts Generated
 
-Running `.venv\Scripts\python.exe EDA.py` deterministically regenerates:
+Running `.venv\Scripts\python.exe -m src.eda_analysis` deterministically regenerates:
 1. `reports/figures/01_churn_distribution.png` — Target class imbalance (`73.5%` vs `26.5%`).
 2. `reports/figures/02_numeric_distributions_by_churn.png` — Overlapping density histograms for `tenure`, `MonthlyCharges`, and `TotalCharges`.
 3. `reports/figures/03_churn_rate_by_segments.png` — Churn rates across `Contract`, `InternetService`, and `PaymentMethod`.

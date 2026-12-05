@@ -17,4 +17,4 @@
 .\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///artifacts/mlflow.db
 ```
 
-*(Note: `artifacts/mlflow.db`, `mlruns/`, and `artifacts/candidates/` are gitignored to avoid storing large binary tracking databases in Git; running `.\.venv\Scripts\python.exe model.py` deterministically reproduces all 11 runs using `RANDOM_STATE = 42`.)*
+*(Note: `artifacts/mlflow.db`, `mlruns/`, and `artifacts/candidates/` are gitignored to avoid storing large binary tracking databases in Git; running `.\.venv\Scripts\python.exe -m src.train_models` deterministically reproduces all 11 runs using `RANDOM_STATE = 42`.)*

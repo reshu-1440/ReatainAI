@@ -199,3 +199,7 @@ def run_all_eda() -> None:
     run_statistical_analysis(df, total_charges_num)
     analyze_churn_distribution(df)
     generate_eda_plots(df, total_charges_num)
+
+
+if __name__ == "__main__":
+    run_all_eda()

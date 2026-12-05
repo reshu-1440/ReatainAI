@@ -46,7 +46,7 @@ RetainAI/
    - `model` (full `Pipeline`: `RetainAIFeatureBuilder` $\rightarrow$ `ColumnTransformer` $\rightarrow$ `XGBClassifier`)
    - `model_version` (`"1.0.0"`), `threshold` (`0.11`), `feature_columns` (19 raw inputs).
 2. To deploy a future `v1.1.0` / `v2.0.0` model:
-   - Re-run `src/prepare_data.py`, `model.py`, and `src/evaluate_model.py` (updating `MODEL_VERSION`).
+   - Re-run `python -m src.prepare_data`, `python -m src.train_models`, and `python -m src.evaluate_model` (updating `MODEL_VERSION`).
    - Regenerate `artifacts/reference_profile_v1.json` via `python -m src.monitoring.drift`.
    - Point `MODEL_ARTIFACT_PATH` to the new artifact and restart `api`; `ensure_model_version_row()` automatically inserts the new `model_versions` row while preserving older prediction audit links.
 

@@ -418,3 +418,7 @@ def run_sprint3_experiments() -> None:
     print("\n=== Sprint 3 Experiment Comparison (Train CV & Validation Only) ===")
     print(results_df[cols].to_string(index=False))
     print("\nSaved candidate pipelines to artifacts/candidates/ and experiment summary to reports/sprint3_experiments.json")
+
+
+if __name__ == "__main__":
+    run_sprint3_experiments()

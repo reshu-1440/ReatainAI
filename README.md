@@ -69,9 +69,9 @@ Open `http://localhost:3000` (API Swagger docs at `http://localhost:8000/docs`).
 ## Project Documentation Index (`RET-001` to `RET-052`)
 
 - **Sprint 0 (Discovery & Architecture):** `docs/RET-001_BRD.md` through `docs/RET-005_High_Level_Architecture.md`
-- **Sprint 1 (Data Validation & EDA):** `docs/RET-006_Data_Validation_Report.md` through `docs/RET-011_Feature_Suitability_Report.md` (`EDA.py`, `src/eda_analysis.py`, `reports/figures/01–04_*.png`)
+- **Sprint 1 (Data Validation & EDA):** `docs/RET-006_Data_Validation_Report.md` through `docs/RET-011_Feature_Suitability_Report.md` (`src/eda_analysis.py`, `reports/figures/01–04_*.png`)
 - **Sprint 2 (Cleaning, Split & Pipeline):** `docs/RET-012_Data_Cleaning_Report.md` through `docs/RET-016_Reusable_Pipeline_Report.md` (`src/preprocessing.py`, `src/prepare_data.py`)
-- **Sprint 3 (Experiments & MLflow):** `docs/RET-017_Baseline_Experiment_Report.md` through `docs/RET-023_Experiment_Tracking.md` (`model.py`, `src/train_models.py`, `reports/sprint3_experiments.*`)
+- **Sprint 3 (Experiments & MLflow):** `docs/RET-017_Baseline_Experiment_Report.md` through `docs/RET-023_Experiment_Tracking.md` (`src/train_models.py`, `reports/sprint3_experiments.*`)
 - **Sprint 4 (Evaluation, Calibration & Model Card):** `docs/RET-024_Model_Evaluation_Report.md` through `docs/RET-028_Model_Card.md` (`src/evaluate_model.py`, `artifacts/retainai_model_v1.joblib`)
 - **Sprint 5 (Backend & Database):** `docs/RET-029_API_Specification.md` through `docs/RET-033_RET-034_Database_and_Usage.md` (`src/api/`, `alembic/`)
 - **Sprint 6 (React UI & BFF):** `docs/RET-035_UI_Design_Document.md`, `docs/RET-036_to_RET-038_Frontend_Integration.md` (`frontend/`, `src/bff/`)

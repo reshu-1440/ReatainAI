@@ -1,6 +1,6 @@
 # RetainAI — Baseline Experiment Report (`RET-017`)
 
-**Document ID:** `RET-017` | **Sprint:** 3 | **Code:** `src/train_models.py` (`model.py`) | **Status:** Completed  
+**Document ID:** `RET-017` | **Sprint:** 3 | **Code:** `src/train_models.py` | **Status:** Completed  
 
 ## 1. Why a Dummy Baseline Is Mandatory
 

@@ -66,7 +66,7 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - `docs/RET-004_ML_Problem_Formulation.md`
   - `docs/RET-005_High_Level_Architecture.md`
 - **Completed Sprint 1 Docs & Code:**
-  - `src/eda_analysis.py` & `EDA.py` — reproducible validation, statistical profiling, segment churn analysis, and plot generation (`reports/figures/*.png`).
+  - `src/eda_analysis.py` — reproducible validation, statistical profiling, segment churn analysis, and plot generation (`reports/figures/*.png`).
   - `docs/RET-006_Data_Validation_Report.md` through `docs/RET-011_Feature_Suitability_Report.md`
   - **Key verified finding (`RET-007`):** All 11 blank `TotalCharges` rows have `tenure == 0` and `Churn == "No"` (exact 1:1 match with `tenure == 0` rows). Approved treatment: coerce to `float64` and set `TotalCharges = 0.0` where `tenure == 0` in Sprint 2.
 - **Completed Sprint 2 Code, Artifacts & Docs:**
@@ -74,7 +74,7 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - `src/prepare_data.py` — stratified 70/15/15 split (`train=4,930`, `val=1,056`, `test=1,057`, seed `42`, `~26.5%` churn rate preserved) in `data/processed/` + fitted `artifacts/preprocessor.joblib`.
   - `docs/RET-012_Data_Cleaning_Report.md` through `docs/RET-016_Reusable_Pipeline_Report.md`
 - **Completed Sprint 3 Code, Reports & Tracking:**
-  - `src/train_models.py` & `model.py` — 11 MLflow-tracked runs (`DummyClassifier`, `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, `XGBClassifier` + `RandomizedSearchCV` on 5-fold stratified `train` CV).
+  - `src/train_models.py` — 11 MLflow-tracked runs (`DummyClassifier`, `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, `XGBClassifier` + `RandomizedSearchCV` on 5-fold stratified `train` CV).
   - Best validation ranking (`val_roc_auc = 0.8510`, `val_pr_auc = 0.6560`): `RET-022_XGBoost_Tuned` (`max_depth=2, n_estimators=200, learning_rate=0.05`); `RET-018_LogReg_Default` close behind (`val_roc_auc = 0.8455`, zero overfitting).
   - `reports/sprint3_experiments.csv`, `reports/sprint3_experiments.json`, and `docs/RET-017_*.md` through `docs/RET-023_*.md`.
 - **Completed Sprint 4 Code, Reports & Approved Model:**
