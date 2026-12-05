@@ -1,0 +1,102 @@
+name: RetainAI CI/CD
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  backend-qa:
+    name: Backend Tests & Migrations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Alembic migrations (SQLite CI check)
+        env:
+          RETAINAI_ENV: development
+          DATABASE_URL: sqlite:///artifacts/ci_test.db
+        run: alembic upgrade head
+
+      - name: Run full pytest suite
+        run: pytest -v
+
+  frontend-build:
+    name: Frontend TypeScript Build & Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build production React bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Verify zero API secrets in built JS bundle
+        run: |
+          if grep -rnE "X-API-Key|X-Admin-Key|dev-only-admin-key|dev-only-hmac-secret" frontend/dist/assets/; then
+            echo "ERROR: Secret pattern found in frontend production bundle!"
+            exit 1
+          fi
+          echo "Bundle secret scan passed."
+
+  docker-verify:
+    name: Docker Compose Build & Live Stack Smoke Test
+    runs-on: ubuntu-latest
+    needs: [backend-qa, frontend-build]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build all container images
+        run: docker compose build
+
+      - name: Start full Compose stack and verify health endpoints
+        env:
+          API_KEY_HASH_SECRET: ci-hmac-secret-key
+          RETAINAI_ADMIN_KEY: ci-admin-secret-key
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/health && curl -fsS http://127.0.0.1:8001/bff/health; then
+              echo ""
+              echo "API and BFF healthy inside Docker Compose!"
+              curl -fsS -o /dev/null http://127.0.0.1:3000/
+              echo "Frontend Nginx responding 200 OK!"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+
+      - name: Tear down Docker stack
+        if: always()
+        run: docker compose down -v
