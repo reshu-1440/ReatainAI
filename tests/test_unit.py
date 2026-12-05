@@ -9,6 +9,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from src.api.config import DEFAULT_SQLITE_URL, resolve_database_url
 from src.api.schemas import CustomerPredictionRequest
 from src.api.security import (
     SlidingWindowRateLimiter,
@@ -103,3 +104,9 @@ def test_security_hashing_and_rate_limiter():
     with pytest.raises(HTTPException) as exc:
         limiter.check_and_record(key_id=1)
     assert exc.value.status_code == 429
+
+
+def test_resolve_database_url_dev_fallback_and_prod_strict():
+    unreachable_pg = "postgresql+psycopg2://retainai:pass@127.0.0.1:59999/retainai"
+    assert resolve_database_url(unreachable_pg, "development") == DEFAULT_SQLITE_URL
+    assert resolve_database_url(unreachable_pg, "production") == unreachable_pg
