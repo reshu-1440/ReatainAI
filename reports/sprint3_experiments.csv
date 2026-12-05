@@ -1,0 +1,12 @@
+run_name,ticket_id,mlflow_run_id,train_roc_auc,val_accuracy,val_precision,val_recall,val_f1,val_roc_auc,val_pr_auc,cv_roc_auc,cv_pr_auc,cv_f1,params
+RET-017_Dummy_MostFrequent,RET-017,c49cf08192ad4ecda42d87dc0b75ce12,0.5,0.7348,0.0,0.0,0.0,0.5,0.2652,0.5,0.2653,0.0,{'strategy': 'most_frequent'}
+RET-017_Dummy_Stratified,RET-017,4e52203519ab4b249883345a2a59274b,0.4896,0.608,0.259,0.2571,0.2581,0.4958,0.2636,0.5089,0.269,0.2746,{'strategy': 'stratified'}
+RET-018_LogReg_Default,RET-018,eaeb581e2a9a4c378e61873058b87b10,0.8489,0.8078,0.651,0.5929,0.6206,0.8455,0.6301,0.8441,0.6594,0.5953,"{'C': 1.0, 'class_weight': None}"
+RET-018_LogReg_Balanced,RET-018,4ad6d3c9e602478da532cbf1687c77ce,0.8488,0.7396,0.5056,0.8107,0.6228,0.8449,0.6305,0.8439,0.6582,0.6236,"{'C': 1.0, 'class_weight': 'balanced'}"
+RET-019_DecisionTree_Unconstrained,RET-019,af7aefe5929347298e771404de8f2872,1.0,0.7064,0.4493,0.475,0.4618,0.6318,0.3526,0.6576,0.3781,0.4954,"{'max_depth': None, 'min_samples_leaf': 1}"
+RET-019_DecisionTree_Depth5,RET-019,4e4c169eebf7474580da208adfaaf484,0.8529,0.7926,0.6063,0.6214,0.6138,0.8355,0.6223,0.8211,0.6048,0.5835,"{'max_depth': 5, 'min_samples_leaf': 20}"
+RET-020_RandomForest,RET-020,5e59974985504744a698195674de9d00,0.8938,0.8011,0.6591,0.5179,0.58,0.848,0.6434,0.847,0.6669,0.5718,"{'n_estimators': 200, 'max_depth': 8, 'min_samples_leaf': 10}"
+RET-021_XGBoost_Base,RET-021,82e1a347021248038934d335841eedfb,0.9088,0.7992,0.6491,0.5286,0.5827,0.8473,0.6459,0.8435,0.6653,0.584,"{'n_estimators': 200, 'max_depth': 4, 'learning_rate': 0.05}"
+RET-022_LogReg_Tuned,RET-022,60b49dcaef3549b8baff4d0f1e4174b0,0.8491,0.8068,0.6484,0.5929,0.6194,0.8454,0.6285,0.8443,0.659,0.5986,"{'class_weight': None, 'C': 10.0}"
+RET-022_RandomForest_Tuned,RET-022,52695892ab584786a1253b5c1538200b,0.8867,0.7585,0.5283,0.8321,0.6463,0.847,0.6344,0.8471,0.6684,0.6282,"{'n_estimators': 150, 'min_samples_leaf': 20, 'max_features': 'sqrt', 'max_depth': 12, 'class_weight': 'balanced_subsample'}"
+RET-022_XGBoost_Tuned,RET-022,7bde7f7b724b4a59aa225af85d69ab48,0.8661,0.8068,0.6712,0.5321,0.5936,0.851,0.656,0.8481,0.6697,0.5903,"{'subsample': 0.85, 'scale_pos_weight': 1.0, 'n_estimators': 200, 'min_child_weight': 1, 'max_depth': 2, 'learning_rate': 0.05, 'colsample_bytree': 0.8}"

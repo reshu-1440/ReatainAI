@@ -1,0 +1,335 @@
+{
+  "mlflow_tracking_uri": "sqlite:///artifacts/mlflow.db",
+  "experiment_name": "RetainAI-Sprint3-Churn",
+  "runs": [
+    {
+      "run_name": "RET-017_Dummy_MostFrequent",
+      "ticket_id": "RET-017",
+      "mlflow_run_id": "c49cf08192ad4ecda42d87dc0b75ce12",
+      "train_roc_auc": 0.5,
+      "val_accuracy": 0.7348,
+      "val_precision": 0.0,
+      "val_recall": 0.0,
+      "val_f1": 0.0,
+      "val_roc_auc": 0.5,
+      "val_pr_auc": 0.2652,
+      "cv_roc_auc": 0.5,
+      "cv_pr_auc": 0.2653,
+      "cv_f1": 0.0,
+      "params": {
+        "strategy": "most_frequent"
+      }
+    },
+    {
+      "run_name": "RET-017_Dummy_Stratified",
+      "ticket_id": "RET-017",
+      "mlflow_run_id": "4e52203519ab4b249883345a2a59274b",
+      "train_roc_auc": 0.4896,
+      "val_accuracy": 0.608,
+      "val_precision": 0.259,
+      "val_recall": 0.2571,
+      "val_f1": 0.2581,
+      "val_roc_auc": 0.4958,
+      "val_pr_auc": 0.2636,
+      "cv_roc_auc": 0.5089,
+      "cv_pr_auc": 0.269,
+      "cv_f1": 0.2746,
+      "params": {
+        "strategy": "stratified"
+      }
+    },
+    {
+      "run_name": "RET-018_LogReg_Default",
+      "ticket_id": "RET-018",
+      "mlflow_run_id": "eaeb581e2a9a4c378e61873058b87b10",
+      "train_roc_auc": 0.8489,
+      "val_accuracy": 0.8078,
+      "val_precision": 0.651,
+      "val_recall": 0.5929,
+      "val_f1": 0.6206,
+      "val_roc_auc": 0.8455,
+      "val_pr_auc": 0.6301,
+      "cv_roc_auc": 0.8441,
+      "cv_pr_auc": 0.6594,
+      "cv_f1": 0.5953,
+      "params": {
+        "C": 1.0,
+        "class_weight": null
+      }
+    },
+    {
+      "run_name": "RET-018_LogReg_Balanced",
+      "ticket_id": "RET-018",
+      "mlflow_run_id": "4ad6d3c9e602478da532cbf1687c77ce",
+      "train_roc_auc": 0.8488,
+      "val_accuracy": 0.7396,
+      "val_precision": 0.5056,
+      "val_recall": 0.8107,
+      "val_f1": 0.6228,
+      "val_roc_auc": 0.8449,
+      "val_pr_auc": 0.6305,
+      "cv_roc_auc": 0.8439,
+      "cv_pr_auc": 0.6582,
+      "cv_f1": 0.6236,
+      "params": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      }
+    },
+    {
+      "run_name": "RET-019_DecisionTree_Unconstrained",
+      "ticket_id": "RET-019",
+      "mlflow_run_id": "af7aefe5929347298e771404de8f2872",
+      "train_roc_auc": 1.0,
+      "val_accuracy": 0.7064,
+      "val_precision": 0.4493,
+      "val_recall": 0.475,
+      "val_f1": 0.4618,
+      "val_roc_auc": 0.6318,
+      "val_pr_auc": 0.3526,
+      "cv_roc_auc": 0.6576,
+      "cv_pr_auc": 0.3781,
+      "cv_f1": 0.4954,
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      }
+    },
+    {
+      "run_name": "RET-019_DecisionTree_Depth5",
+      "ticket_id": "RET-019",
+      "mlflow_run_id": "4e4c169eebf7474580da208adfaaf484",
+      "train_roc_auc": 0.8529,
+      "val_accuracy": 0.7926,
+      "val_precision": 0.6063,
+      "val_recall": 0.6214,
+      "val_f1": 0.6138,
+      "val_roc_auc": 0.8355,
+      "val_pr_auc": 0.6223,
+      "cv_roc_auc": 0.8211,
+      "cv_pr_auc": 0.6048,
+      "cv_f1": 0.5835,
+      "params": {
+        "max_depth": 5,
+        "min_samples_leaf": 20
+      }
+    },
+    {
+      "run_name": "RET-020_RandomForest",
+      "ticket_id": "RET-020",
+      "mlflow_run_id": "5e59974985504744a698195674de9d00",
+      "train_roc_auc": 0.8938,
+      "val_accuracy": 0.8011,
+      "val_precision": 0.6591,
+      "val_recall": 0.5179,
+      "val_f1": 0.58,
+      "val_roc_auc": 0.848,
+      "val_pr_auc": 0.6434,
+      "cv_roc_auc": 0.847,
+      "cv_pr_auc": 0.6669,
+      "cv_f1": 0.5718,
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 8,
+        "min_samples_leaf": 10
+      }
+    },
+    {
+      "run_name": "RET-021_XGBoost_Base",
+      "ticket_id": "RET-021",
+      "mlflow_run_id": "82e1a347021248038934d335841eedfb",
+      "train_roc_auc": 0.9088,
+      "val_accuracy": 0.7992,
+      "val_precision": 0.6491,
+      "val_recall": 0.5286,
+      "val_f1": 0.5827,
+      "val_roc_auc": 0.8473,
+      "val_pr_auc": 0.6459,
+      "cv_roc_auc": 0.8435,
+      "cv_pr_auc": 0.6653,
+      "cv_f1": 0.584,
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    {
+      "run_name": "RET-022_LogReg_Tuned",
+      "ticket_id": "RET-022",
+      "mlflow_run_id": "60b49dcaef3549b8baff4d0f1e4174b0",
+      "train_roc_auc": 0.8491,
+      "val_accuracy": 0.8068,
+      "val_precision": 0.6484,
+      "val_recall": 0.5929,
+      "val_f1": 0.6194,
+      "val_roc_auc": 0.8454,
+      "val_pr_auc": 0.6285,
+      "cv_roc_auc": 0.8443,
+      "cv_pr_auc": 0.659,
+      "cv_f1": 0.5986,
+      "params": {
+        "class_weight": null,
+        "C": 10.0
+      }
+    },
+    {
+      "run_name": "RET-022_RandomForest_Tuned",
+      "ticket_id": "RET-022",
+      "mlflow_run_id": "52695892ab584786a1253b5c1538200b",
+      "train_roc_auc": 0.8867,
+      "val_accuracy": 0.7585,
+      "val_precision": 0.5283,
+      "val_recall": 0.8321,
+      "val_f1": 0.6463,
+      "val_roc_auc": 0.847,
+      "val_pr_auc": 0.6344,
+      "cv_roc_auc": 0.8471,
+      "cv_pr_auc": 0.6684,
+      "cv_f1": 0.6282,
+      "params": {
+        "n_estimators": 150,
+        "min_samples_leaf": 20,
+        "max_features": "sqrt",
+        "max_depth": 12,
+        "class_weight": "balanced_subsample"
+      }
+    },
+    {
+      "run_name": "RET-022_XGBoost_Tuned",
+      "ticket_id": "RET-022",
+      "mlflow_run_id": "7bde7f7b724b4a59aa225af85d69ab48",
+      "train_roc_auc": 0.8661,
+      "val_accuracy": 0.8068,
+      "val_precision": 0.6712,
+      "val_recall": 0.5321,
+      "val_f1": 0.5936,
+      "val_roc_auc": 0.851,
+      "val_pr_auc": 0.656,
+      "cv_roc_auc": 0.8481,
+      "cv_pr_auc": 0.6697,
+      "cv_f1": 0.5903,
+      "params": {
+        "subsample": 0.85,
+        "scale_pos_weight": 1.0,
+        "n_estimators": 200,
+        "min_child_weight": 1,
+        "max_depth": 2,
+        "learning_rate": 0.05,
+        "colsample_bytree": 0.8
+      }
+    }
+  ],
+  "insights": {
+    "logreg_top_positive": [
+      {
+        "feature": "num__TotalCharges",
+        "coef": 0.6223
+      },
+      {
+        "feature": "cat__Contract_Month-to-month",
+        "coef": 0.5864
+      },
+      {
+        "feature": "cat__InternetService_Fiber optic",
+        "coef": 0.5484
+      },
+      {
+        "feature": "cat__OnlineSecurity_No",
+        "coef": 0.198
+      },
+      {
+        "feature": "cat__PaymentMethod_Electronic check",
+        "coef": 0.1944
+      },
+      {
+        "feature": "cat__TechSupport_No",
+        "coef": 0.169
+      },
+      {
+        "feature": "num__num_addon_services",
+        "coef": 0.1576
+      },
+      {
+        "feature": "cat__StreamingMovies_Yes",
+        "coef": 0.1572
+      }
+    ],
+    "logreg_top_negative": [
+      {
+        "feature": "cat__StreamingTV_No internet service",
+        "coef": -0.2622
+      },
+      {
+        "feature": "num__avg_monthly_spend",
+        "coef": -0.2696
+      },
+      {
+        "feature": "num__MonthlyCharges",
+        "coef": -0.2736
+      },
+      {
+        "feature": "cat__Dependents_Yes",
+        "coef": -0.278
+      },
+      {
+        "feature": "cat__PaperlessBilling_No",
+        "coef": -0.3517
+      },
+      {
+        "feature": "cat__InternetService_DSL",
+        "coef": -0.5799
+      },
+      {
+        "feature": "cat__Contract_Two year",
+        "coef": -0.7335
+      },
+      {
+        "feature": "num__tenure",
+        "coef": -1.3044
+      }
+    ],
+    "rf_top_features": [
+      {
+        "feature": "cat__Contract_Month-to-month",
+        "importance": 0.159
+      },
+      {
+        "feature": "num__tenure",
+        "importance": 0.1193
+      },
+      {
+        "feature": "num__TotalCharges",
+        "importance": 0.0914
+      },
+      {
+        "feature": "cat__OnlineSecurity_No",
+        "importance": 0.0629
+      },
+      {
+        "feature": "cat__TechSupport_No",
+        "importance": 0.0568
+      },
+      {
+        "feature": "num__MonthlyCharges",
+        "importance": 0.049
+      },
+      {
+        "feature": "cat__InternetService_Fiber optic",
+        "importance": 0.0479
+      },
+      {
+        "feature": "cat__PaymentMethod_Electronic check",
+        "importance": 0.0459
+      },
+      {
+        "feature": "num__avg_monthly_spend",
+        "importance": 0.0456
+      },
+      {
+        "feature": "cat__Contract_Two year",
+        "importance": 0.0415
+      }
+    ]
+  }
+}
