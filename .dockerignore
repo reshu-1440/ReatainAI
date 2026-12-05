@@ -1,0 +1,17 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.env
+.env.*
+!.env.example
+mlruns
+artifacts/*.db
+artifacts/candidates
+data/telco_dataset
+reports
+tests
+frontend/node_modules
+frontend/dist
+churn_prediction.pdf

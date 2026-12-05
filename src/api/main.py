@@ -9,6 +9,7 @@ import time
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import case, func, text
 from sqlalchemy.orm import Session
 
@@ -36,6 +37,7 @@ from src.api.security import (
     verify_constant_time,
 )
 from src.api.serving import ModelLoadError, ModelServingService
+from src.monitoring.drift import evaluate_drift
 
 
 def configure_logger(level: str) -> logging.Logger:
@@ -432,6 +434,67 @@ def create_app(
                 )
             )
         return UsageReportResponse(clients=summaries)
+
+    @app.get("/api/v1/metrics", response_class=PlainTextResponse, tags=["Monitoring"])
+    def prometheus_metrics(db: Session = Depends(get_db)):
+        total_requests = db.query(func.count(APIUsageLog.id)).scalar() or 0
+        total_errors = (
+            db.query(func.count(APIUsageLog.id))
+            .filter(APIUsageLog.status_code >= 400)
+            .scalar()
+            or 0
+        )
+        total_preds = db.query(func.count(PredictionRecord.id)).scalar() or 0
+        pos_preds = (
+            db.query(func.count(PredictionRecord.id))
+            .filter(PredictionRecord.predicted_churn == "Yes")
+            .scalar()
+            or 0
+        )
+        avg_lat = db.query(func.coalesce(func.avg(PredictionRecord.latency_ms), 0.0)).scalar() or 0.0
+        model_up = 1 if serving_service.is_loaded else 0
+
+        lines = [
+            "# HELP retainai_http_requests_total Total API requests handled",
+            "# TYPE retainai_http_requests_total counter",
+            f"retainai_http_requests_total {int(total_requests)}",
+            "# HELP retainai_http_errors_total Total HTTP 4xx/5xx API responses",
+            "# TYPE retainai_http_errors_total counter",
+            f"retainai_http_errors_total {int(total_errors)}",
+            "# HELP retainai_predictions_total Total churn predictions served",
+            "# TYPE retainai_predictions_total counter",
+            f"retainai_predictions_total {int(total_preds)}",
+            "# HELP retainai_predicted_churn_positive_total Total predictions flagged as Churn=Yes",
+            "# TYPE retainai_predicted_churn_positive_total counter",
+            f"retainai_predicted_churn_positive_total {int(pos_preds)}",
+            "# HELP retainai_prediction_latency_ms_avg Mean prediction inference latency in ms",
+            "# TYPE retainai_prediction_latency_ms_avg gauge",
+            f"retainai_prediction_latency_ms_avg {round(float(avg_lat), 2)}",
+            "# HELP retainai_model_loaded Whether the active ML model is loaded (1=yes, 0=no)",
+            "# TYPE retainai_model_loaded gauge",
+            f"retainai_model_loaded {model_up}",
+        ]
+        return "\n".join(lines) + "\n"
+
+    @app.get(
+        "/api/v1/admin/drift-report",
+        dependencies=[Depends(require_admin_key)],
+        tags=["Monitoring"],
+    )
+    def get_drift_report(
+        window: int = Query(default=200, ge=1, le=2000),
+        db: Session = Depends(get_db),
+    ):
+        rows = (
+            db.query(PredictionRecord)
+            .order_by(PredictionRecord.created_at.desc())
+            .limit(window)
+            .all()
+        )
+        summaries = [json.loads(r.feature_summary_json) for r in rows]
+        probs = [float(r.churn_probability) for r in rows]
+        labels = [str(r.predicted_churn) for r in rows]
+        return evaluate_drift(summaries, probs, labels)
 
     return app
 

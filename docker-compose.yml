@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: retainai-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-retainai}
+      POSTGRES_USER: ${POSTGRES_USER:-retainai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-retainai_dev_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - retainai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-retainai} -d ${POSTGRES_DB:-retainai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: retainai-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RETAINAI_ENV: ${RETAINAI_ENV:-development}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-retainai}:${POSTGRES_PASSWORD:-retainai_dev_pass}@postgres:5432/${POSTGRES_DB:-retainai}
+      MODEL_ARTIFACT_PATH: artifacts/retainai_model_v1.joblib
+      API_KEY_HASH_SECRET: ${API_KEY_HASH_SECRET:-dev-only-hmac-secret-change-in-prod}
+      RETAINAI_ADMIN_KEY: ${RETAINAI_ADMIN_KEY:-dev-only-admin-key-change-in-prod}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+
+  bff:
+    build:
+      context: .
+      dockerfile: Dockerfile.bff
+    container_name: retainai-bff
+    depends_on:
+      - api
+    environment:
+      RETAINAI_ENV: ${RETAINAI_ENV:-development}
+      RETAINAI_API_BASE_URL: http://api:8000
+      RETAINAI_UI_API_KEY: ${RETAINAI_UI_API_KEY:-}
+      RETAINAI_ADMIN_KEY: ${RETAINAI_ADMIN_KEY:-dev-only-admin-key-change-in-prod}
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: retainai-frontend
+    depends_on:
+      - bff
+    ports:
+      - "3000:80"
+
+volumes:
+  retainai_pgdata:

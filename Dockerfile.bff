@@ -1,0 +1,23 @@
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN addgroup --system retainai && adduser --system --ingroup retainai retainai
+
+RUN pip install --no-cache-dir fastapi uvicorn[standard] httpx python-dotenv
+
+COPY src/__init__.py ./src/__init__.py
+COPY src/bff ./src/bff
+
+RUN chown -R retainai:retainai /app
+USER retainai
+
+EXPOSE 8001
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/bff/health', timeout=3)" || exit 1
+
+CMD ["uvicorn", "src.bff.main:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -45,8 +45,8 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 | **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Completed** |
 | **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Completed** |
 | **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Completed** |
-| **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Next Up (Not Started)** |
-| **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Not Started** |
+| **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Completed (Local Config & Monitoring Tested; Live Docker Daemon/Cloud Pending)** |
+| **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Next Up (Not Started)** |
 
 ---
 
@@ -98,8 +98,14 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - Verified latency (`p50 = 58.30 ms`, `p95 = 110.07 ms`, `18/18` concurrent `200 OK`), zero raw keys in DB/logs/frontend, rate limiting (`429`), and BFF $\leftrightarrow$ API integration.
   - Doc: `docs/RET-039_to_RET-044_QA_and_Testing_Report.md`.
 
+- **Completed Sprint 8 Containerization, Monitoring & Docs:**
+  - `src/monitoring/drift.py` + `artifacts/reference_profile_v1.json` — PSI & categorical/prediction drift detection + `/api/v1/metrics` (Prometheus format) + `/api/v1/admin/drift-report`.
+  - `Dockerfile.api`, `Dockerfile.bff`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml` (PostgreSQL 16 + API + BFF + React/Nginx), `requirements-prod.txt`, `.dockerignore`.
+  - Verified `docker compose config --quiet` (`True`) and **`27/27` pytest cases passing (`6.69s`)**. *(Note: Docker Desktop engine was stopped during execution, so live `docker compose up --build` and external cloud deployment remain pending user environment.)*
+  - Docs: `docs/RET-045_to_RET-047_Deployment_Architecture.md`, `docs/RET-048_to_RET-049_Monitoring_and_Drift.md`.
+
 ---
 
 ## 5. Immediate Next Step (When Resuming)
 
-Start **Sprint 8 — Ticket `RET-045` through `RET-049`**: Dockerize Backend, BFF, and React/Nginx Frontend with PostgreSQL 16 in `docker-compose.yml`, add Prometheus/JSON monitoring & data-drift detection (`RET-048`, `RET-049`), verify containers locally with Docker, and document cloud deployment architecture.
+Start **Sprint 9 — Ticket `RET-050` through `RET-052`**: write the final API Developer Documentation, Technical/Maintenance Runbook, comprehensive project `README.md`, and Final Client Handover Package.
