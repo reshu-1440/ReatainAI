@@ -44,8 +44,8 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 | **Sprint 4** | `RET-024` to `RET-028` | Comprehensive Evaluation, Threshold Optimization & Calibration, Error Analysis, Model Approval & Model Card | **Completed** |
 | **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Completed** |
 | **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Completed** |
-| **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Next Up (Not Started)** |
-| **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Not Started** |
+| **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Completed** |
+| **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Next Up (Not Started)** |
 | **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Not Started** |
 
 ---
@@ -93,8 +93,13 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - Verified `tsc && vite build` (`3.15s`), zero secrets in `frontend/dist/assets/*.js`, and live BFF $\leftrightarrow$ API HTTP integration (`200`, `422`).
   - Docs: `docs/RET-035_UI_Design_Document.md`, `docs/RET-036_to_RET-038_Frontend_Integration.md`.
 
+- **Completed Sprint 7 QA, Security, Performance & Docs:**
+  - `pyproject.toml` + `tests/` (`conftest.py`, `test_unit.py`, `test_api_integration.py`, `test_model_inference.py`, `test_security.py`, `test_performance.py`) — **`24/24` tests passing (`11.28s`)**.
+  - Verified latency (`p50 = 58.30 ms`, `p95 = 110.07 ms`, `18/18` concurrent `200 OK`), zero raw keys in DB/logs/frontend, rate limiting (`429`), and BFF $\leftrightarrow$ API integration.
+  - Doc: `docs/RET-039_to_RET-044_QA_and_Testing_Report.md`.
+
 ---
 
 ## 5. Immediate Next Step (When Resuming)
 
-Start **Sprint 7 — Ticket `RET-039` through `RET-044`**: build a comprehensive `pytest` test suite covering preprocessing unit tests, FastAPI + BFF integration tests, model inference edge cases, security/auth/rate-limit tests, latency/performance checks, and UAT sign-off.
+Start **Sprint 8 — Ticket `RET-045` through `RET-049`**: Dockerize Backend, BFF, and React/Nginx Frontend with PostgreSQL 16 in `docker-compose.yml`, add Prometheus/JSON monitoring & data-drift detection (`RET-048`, `RET-049`), verify containers locally with Docker, and document cloud deployment architecture.
