@@ -39,8 +39,8 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 |---|---|---|---|
 | **Sprint 0** | `RET-001` to `RET-005` | Business Requirements (BRD), Technical Feasibility, Dataset Docs, ML Formulation, High-Level Architecture | **Completed** |
 | **Sprint 1** | `RET-006` to `RET-011` | Dataset Structure Validation, Missing-Value Investigation, Statistical Analysis, Churn Distribution, EDA, Data Leakage & Feature Suitability | **Completed** |
-| **Sprint 2** | `RET-012` to `RET-016` | Data Cleaning, Feature Engineering, Encoding/Scaling, Stratified Split, Reusable Preprocessing Pipeline | **Next Up (Not Started)** |
-| **Sprint 3** | `RET-017` to `RET-023` | Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, XGBoost, Hyperparameter Tuning, MLflow Tracking | **Not Started** |
+| **Sprint 2** | `RET-012` to `RET-016` | Data Cleaning, Feature Engineering, Encoding/Scaling, Stratified Split, Reusable Preprocessing Pipeline | **Completed** |
+| **Sprint 3** | `RET-017` to `RET-023` | Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, XGBoost, Hyperparameter Tuning, MLflow Tracking | **Next Up (Not Started)** |
 | **Sprint 4** | `RET-024` to `RET-028` | Comprehensive Evaluation, Threshold Optimization & Calibration, Error Analysis, Model Approval & Model Card | **Not Started** |
 | **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Not Started** |
 | **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Not Started** |
@@ -69,6 +69,10 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - `src/eda_analysis.py` & `EDA.py` — reproducible validation, statistical profiling, segment churn analysis, and plot generation (`reports/figures/*.png`).
   - `docs/RET-006_Data_Validation_Report.md` through `docs/RET-011_Feature_Suitability_Report.md`
   - **Key verified finding (`RET-007`):** All 11 blank `TotalCharges` rows have `tenure == 0` and `Churn == "No"` (exact 1:1 match with `tenure == 0` rows). Approved treatment: coerce to `float64` and set `TotalCharges = 0.0` where `tenure == 0` in Sprint 2.
+- **Completed Sprint 2 Code, Artifacts & Docs:**
+  - `src/preprocessing.py` — `clean_customer_features`, `RetainAIFeatureBuilder` (`avg_monthly_spend`, `charge_diff`, `num_addon_services`), `build_preprocessing_pipeline` (`49` dense features, `handle_unknown="ignore"`).
+  - `src/prepare_data.py` — stratified 70/15/15 split (`train=4,930`, `val=1,056`, `test=1,057`, seed `42`, `~26.5%` churn rate preserved) in `data/processed/` + fitted `artifacts/preprocessor.joblib`.
+  - `docs/RET-012_Data_Cleaning_Report.md` through `docs/RET-016_Reusable_Pipeline_Report.md`
 - **Existing Code Stubs:**
   - `model.py` — empty 2-line stub (`numpy`, `pandas`).
   - `.venv/` — local Python virtual environment (ignored by `.gitignore`).
@@ -77,4 +81,4 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 
 ## 5. Immediate Next Step (When Resuming)
 
-Start **Sprint 2 — Ticket `RET-012` (Data Cleaning)** and build the clean, leakage-free stratified train/validation/test split (`RET-015`), feature engineering (`RET-013`), and reusable `scikit-learn` `ColumnTransformer` + `Pipeline` (`RET-014`, `RET-016`).
+Start **Sprint 3 — Ticket `RET-017` (Dummy Baseline) through `RET-023` (Experiment Tracking)**: train and compare Dummy Classifier, Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting / XGBoost on `train` using stratified CV + `val` metrics (never using held-out `test.csv`).
