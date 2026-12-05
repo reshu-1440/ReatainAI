@@ -43,8 +43,8 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 | **Sprint 3** | `RET-017` to `RET-023` | Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, XGBoost, Hyperparameter Tuning, MLflow Tracking | **Completed** |
 | **Sprint 4** | `RET-024` to `RET-028` | Comprehensive Evaluation, Threshold Optimization & Calibration, Error Analysis, Model Approval & Model Card | **Completed** |
 | **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Completed** |
-| **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Next Up (Not Started)** |
-| **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Not Started** |
+| **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Completed** |
+| **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Next Up (Not Started)** |
 | **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Not Started** |
 | **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Not Started** |
 
@@ -87,8 +87,14 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - Endpoints verified via FastAPI `TestClient`: `/api/v1/health`, `/api/v1/predictions`, `/api/v1/predictions/{id}`, `/api/v1/admin/api-keys`, `/api/v1/admin/usage`, key revocation (`401`), HMAC-SHA256 hashed keys (`len=64`, never raw in DB/logs), and `0.3287` offline inference parity.
   - `docs/RET-029_API_Specification.md`, `docs/RET-030_RET-031_Serving_and_API.md`, `docs/RET-032_Authentication_Security.md`, `docs/RET-033_RET-034_Database_and_Usage.md`.
 
+- **Completed Sprint 6 Frontend, BFF & Docs:**
+  - `src/bff/main.py` — server-side Backend-for-Frontend proxy holding `X-API-Key` off browser JS.
+  - `frontend/` (React 19 + TypeScript + Vite) — `CustomerForm.tsx` (19 validated features + smart dependency locks), `PredictionPanel.tsx` (probability gauge + `11.0%` threshold marker + risk signals), `PredictionHistory.tsx` (KPIs + filterable audit table), `services/api.ts` (zero secrets in browser).
+  - Verified `tsc && vite build` (`3.15s`), zero secrets in `frontend/dist/assets/*.js`, and live BFF $\leftrightarrow$ API HTTP integration (`200`, `422`).
+  - Docs: `docs/RET-035_UI_Design_Document.md`, `docs/RET-036_to_RET-038_Frontend_Integration.md`.
+
 ---
 
 ## 5. Immediate Next Step (When Resuming)
 
-Start **Sprint 6 — Ticket `RET-035` through `RET-038`**: justify frontend framework (Streamlit vs. React — server-side Streamlit keeps API keys off browser JS!), design UI wireframes, build the validated 19-feature customer form, integrate with FastAPI, and display churn risk + prediction history.
+Start **Sprint 7 — Ticket `RET-039` through `RET-044`**: build a comprehensive `pytest` test suite covering preprocessing unit tests, FastAPI + BFF integration tests, model inference edge cases, security/auth/rate-limit tests, latency/performance checks, and UAT sign-off.

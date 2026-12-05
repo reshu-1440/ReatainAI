@@ -3,7 +3,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 mlruns/
-artifacts/mlflow.db
-artifacts/retainai_local.db
+artifacts/*.db
 artifacts/candidates/
 .env
+frontend/node_modules/
+frontend/dist/
