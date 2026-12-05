@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, Shield, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { BarChart3, Moon, Shield, ShieldCheck, SlidersHorizontal, Sun } from "lucide-react";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { CustomerForm } from "./components/CustomerForm";
 import { PredictionHistory } from "./components/PredictionHistory";
@@ -18,8 +18,12 @@ import {
 } from "./types/retainai";
 
 type ViewTab = "predict" | "history" | "admin";
+type ThemeMode = "light" | "dark";
 
 export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    localStorage.getItem("retainai_theme") === "dark" ? "dark" : "light"
+  );
   const [activeTab, setActiveTab] = useState<ViewTab>("predict");
   const [features, setFeatures] = useState<CustomerFeatures>(DEFAULT_CUSTOMER);
   const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
@@ -52,6 +56,11 @@ export function App() {
       setHistoryLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("retainai_theme", theme);
+  }, [theme]);
 
   useEffect(() => {
     void loadHealth();
@@ -117,16 +126,29 @@ export function App() {
             </button>
           </nav>
 
-          <div className="health-status" title="API & Model Readiness">
-            <span className={`dot dot-${health.status}`} />
-            <span className="health-label">
-              {health.status === "healthy"
-                ? `API Healthy · v${health.model_version ?? "1.0.0"}`
-                : health.status === "degraded"
-                ? "API Degraded"
-                : "API Offline"}
-            </span>
-            <ShieldCheck size={14} className="muted-icon" />
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+              title="Toggle Light / Dark theme"
+              aria-label="Toggle Light or Dark mode"
+            >
+              {theme === "light" ? <Moon size={14} /> : <Sun size={14} />}
+              <span>{theme === "light" ? "Dark" : "Light"}</span>
+            </button>
+
+            <div className="health-status" title="API & Model Readiness">
+              <span className={`dot dot-${health.status}`} />
+              <span className="health-label">
+                {health.status === "healthy"
+                  ? `API Healthy · v${health.model_version ?? "1.0.0"}`
+                  : health.status === "degraded"
+                  ? "API Degraded"
+                  : "API Offline"}
+              </span>
+              <ShieldCheck size={14} className="muted-icon" />
+            </div>
           </div>
         </div>
       </header>

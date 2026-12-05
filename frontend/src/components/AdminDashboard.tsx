@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  Copy,
   Cpu,
   KeyRound,
   Lock,
@@ -61,6 +62,7 @@ export function AdminDashboard({ onModelUpdated }: AdminDashboardProps) {
   const [newClientEmail, setNewClientEmail] = useState("");
   const [newKeyLabel, setNewKeyLabel] = useState("production");
   const [issuedKeyBanner, setIssuedKeyBanner] = useState<CreateAPIKeyResponse | null>(null);
+  const [copiedKey, setCopiedKey] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const loadAll = useCallback(
@@ -632,7 +634,21 @@ export function AdminDashboard({ onModelUpdated }: AdminDashboardProps) {
             {issuedKeyBanner && (
               <div className="alert-success" style={{ marginTop: 12, flexDirection: "column", alignItems: "flex-start" }}>
                 <strong>New API Key Issued for {issuedKeyBanner.client_name} (copy now — shown once):</strong>
-                <code className="mono">{issuedKeyBanner.raw_api_key}</code>
+                <div className="key-code-row">
+                  <code className="mono">{issuedKeyBanner.raw_api_key}</code>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(issuedKeyBanner.raw_api_key);
+                      setCopiedKey(true);
+                      setTimeout(() => setCopiedKey(false), 1800);
+                    }}
+                  >
+                    <Copy size={13} />
+                    {copiedKey ? "Copied" : "Copy"}
+                  </button>
+                </div>
               </div>
             )}
 
