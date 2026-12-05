@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { BarChart3, Shield, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { AdminDashboard } from "./components/AdminDashboard";
 import { CustomerForm } from "./components/CustomerForm";
 import { PredictionHistory } from "./components/PredictionHistory";
 import { PredictionPanel } from "./components/PredictionPanel";
@@ -16,7 +17,7 @@ import {
   type PredictionResponse,
 } from "./types/retainai";
 
-type ViewTab = "predict" | "history";
+type ViewTab = "predict" | "history" | "admin";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ViewTab>("predict");
@@ -106,6 +107,14 @@ export function App() {
               <BarChart3 size={15} />
               Prediction History
             </button>
+            <button
+              type="button"
+              className={`nav-tab ${activeTab === "admin" ? "active" : ""}`}
+              onClick={() => setActiveTab("admin")}
+            >
+              <Shield size={15} />
+              Admin Console
+            </button>
           </nav>
 
           <div className="health-status" title="API & Model Readiness">
@@ -136,9 +145,11 @@ export function App() {
               features={features}
               error={predictError}
               isLoading={predictLoading}
+              activeModelVersion={health.model_version}
+              activeThreshold={health.active_threshold}
             />
           </div>
-        ) : (
+        ) : activeTab === "history" ? (
           <PredictionHistory
             items={historyItems}
             total={historyTotal}
@@ -146,6 +157,8 @@ export function App() {
             error={historyError}
             onRefresh={() => void loadHistory()}
           />
+        ) : (
+          <AdminDashboard onModelUpdated={() => void loadHealth()} />
         )}
       </main>
     </div>

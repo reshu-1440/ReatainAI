@@ -784,3 +784,160 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Admin MLOps Console */
+.admin-gate-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 40px 12px;
+}
+
+.admin-gate-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 26px;
+}
+
+.admin-gate-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.admin-gate-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kpi-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+.admin-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.admin-section-body {
+  padding: 16px 20px;
+}
+
+.threshold-control-box {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 14px;
+}
+
+.threshold-slider {
+  width: 100%;
+  margin: 6px 0 10px;
+  accent-color: var(--brand-primary);
+}
+
+.threshold-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cm-cell {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cm-cell span {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.cm-cell strong {
+  font-size: 18px;
+}
+
+.cm-good {
+  background: var(--risk-low-bg);
+  border-color: var(--risk-low-bd);
+}
+
+.cm-warn {
+  background: var(--risk-watch-bg);
+  border-color: var(--risk-watch-bd);
+}
+
+.cm-bad {
+  background: var(--risk-high-bg);
+  border-color: var(--risk-high-bd);
+}
+
+.key-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr auto;
+  gap: 8px;
+}
+
+.key-form-grid input {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  font-size: 13px;
+}
+
+.pill-warn {
+  background: var(--risk-watch-bg);
+  color: var(--risk-watch-fg);
+  border: 1px solid var(--risk-watch-bd);
+}
+
+.alert-success {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: var(--risk-low-bg);
+  border: 1px solid var(--risk-low-bd);
+  color: var(--risk-low-fg);
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 1024px) {
+  .admin-two-col,
+  .key-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

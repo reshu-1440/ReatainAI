@@ -107,9 +107,13 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 - **Completed Sprint 9 Final Docs & Handover:**
   - `README.md` — full project overview, verified metrics, architecture, quickstarts, and documentation index.
   - `docs/RET-050_API_Developer_Guide.md`, `docs/RET-051_Technical_and_Maintenance_Guide.md`, `docs/RET-052_Final_Client_Handover.md`.
+- **Completed Post-Handover Enhancements (Admin MLOps Console & Local Tooling):**
+  - `src/package_registry.py` + `artifacts/models/` (`1.0.0` XGBoost, `1.0.0-logreg`, `1.0.0-rf`) + hot-swap model & threshold endpoints (`/api/v1/admin/models*`), outcome feedback (`/api/v1/admin/predictions/{id}/outcome`), live accuracy/confusion matrix (`/api/v1/admin/performance`), and Alembic `0002_outcome_and_model_registry.py`.
+  - React `AdminDashboard.tsx` (protected by runtime `X-Admin-Key` login gate via BFF Bearer pass-through, zero secrets in browser JS).
+  - Windows `setup.bat` & `start.bat` + dev-mode SQLite fallback in `src/api/config.py`.
 
 ---
 
 ## 5. Project Status Summary
 
-All 10 Sprints (**Sprint 0 through Sprint 9**, tickets `RET-001` through `RET-052`) are complete and verified (`27/27` pytest cases passing, `tsc && vite build` passing, `docker compose config` valid). Live `docker compose up --build -d` and external cloud hosting remain ready for execution once Docker Desktop Engine and target cloud credentials are active.
+All 10 Sprints (**Sprint 0 through Sprint 9**, tickets `RET-001` through `RET-052`) plus the **Admin MLOps Monitoring & Control Console** are complete and verified (`31/31` pytest cases passing, `tsc && vite build` passing, `docker compose config` valid). Live `docker compose up --build -d` and external cloud hosting remain ready for execution once Docker Desktop Engine and target cloud credentials are active.

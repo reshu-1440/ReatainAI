@@ -115,6 +115,37 @@ def create_bff_app(
                 detail=f"Backend history call failed: {exc}",
             ) from exc
 
+    @bff.api_route(
+        "/bff/admin/{subpath:path}",
+        methods=["GET", "POST", "PATCH", "DELETE"],
+    )
+    async def proxy_admin(subpath: str, request: Request) -> JSONResponse:
+        """Pass-through admin proxy forwarding caller-supplied X-Admin-Key cleanly."""
+        admin_header = request.headers.get("X-Admin-Key")
+        if not admin_header:
+            auth_header = request.headers.get("Authorization", "")
+            if auth_header.lower().startswith("bearer "):
+                admin_header = auth_header[7:].strip()
+        headers = {"X-Admin-Key": admin_header} if admin_header else {}
+        raw_body = await request.body()
+        json_body = await request.json() if raw_body else None
+
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.request(
+                    method=request.method,
+                    url=f"{resolved_api_base}/api/v1/admin/{subpath}",
+                    headers=headers,
+                    params=dict(request.query_params),
+                    json=json_body,
+                )
+            return JSONResponse(status_code=resp.status_code, content=resp.json())
+        except httpx.RequestError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Backend admin request failed: {exc}",
+            ) from exc
+
     return bff
 
 

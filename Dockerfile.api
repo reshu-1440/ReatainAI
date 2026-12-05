@@ -17,6 +17,7 @@ COPY src/preprocessing.py ./src/preprocessing.py
 COPY src/api ./src/api
 COPY src/monitoring ./src/monitoring
 COPY artifacts/retainai_model_v1.joblib ./artifacts/retainai_model_v1.joblib
+COPY artifacts/models ./artifacts/models
 COPY artifacts/model_metadata_v1.json ./artifacts/model_metadata_v1.json
 COPY artifacts/reference_profile_v1.json ./artifacts/reference_profile_v1.json
 

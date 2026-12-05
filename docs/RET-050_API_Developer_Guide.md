@@ -25,8 +25,14 @@
 | `GET` | `/api/v1/predictions` | `X-API-Key` | `200` | Paginated list of authenticated client's predictions (`limit`, `offset`). |
 | `GET` | `/api/v1/predictions/{id}` | `X-API-Key` | `200` | Retrieves single prediction scoped to authenticated client (`404` otherwise). |
 | `POST` | `/api/v1/admin/api-keys` | `X-Admin-Key` | `201` | Creates client (if new) and issues an API key (shown **once**). |
+| `GET` | `/api/v1/admin/api-keys` | `X-Admin-Key` | `200` | Lists safe API key metadata (never hashes or secrets). |
 | `DELETE` | `/api/v1/admin/api-keys/{id}` | `X-Admin-Key` | `200` | Revokes key immediately (`is_active=false`). |
 | `GET` | `/api/v1/admin/usage` | `X-Admin-Key` | `200` | Aggregated request count, prediction count, errors, and avg latency per client. |
+| `GET` | `/api/v1/admin/models` | `X-Admin-Key` | `200` | Lists packaged models with validation benchmarks & active status. |
+| `POST` | `/api/v1/admin/models/activate` | `X-Admin-Key` | `200` | Hot-swaps active model version and/or operating threshold live. |
+| `GET` | `/api/v1/admin/predictions` | `X-Admin-Key` | `200` | Lists recent predictions across clients for outcome review. |
+| `PATCH` | `/api/v1/admin/predictions/{id}/outcome` | `X-Admin-Key` | `200` | Records delayed ground-truth outcome (`actual_churn`: `Yes`/`No`). |
+| `GET` | `/api/v1/admin/performance` | `X-Admin-Key` | `200` | Computes live accuracy, recall, precision, F1, Brier, & confusion matrix from labeled outcomes. |
 | `GET` | `/api/v1/admin/drift-report` | `X-Admin-Key` | `200` | Computes PSI & distribution drift vs. `artifacts/reference_profile_v1.json`. |
 | `GET` | `/api/v1/metrics` | Public | `200` | Prometheus plain-text counters and gauges. |
 

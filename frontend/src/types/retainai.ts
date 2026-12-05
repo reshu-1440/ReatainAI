@@ -32,6 +32,7 @@ export interface PredictionResponse {
   prediction: {
     churn: "Yes" | "No";
     churn_probability: number;
+    threshold_used?: number;
   };
   model_version: string;
   status: "success";
@@ -64,8 +65,129 @@ export interface HealthResponse {
   status: "healthy" | "degraded" | "offline";
   model_loaded?: boolean;
   model_version?: string | null;
+  active_threshold?: number | null;
   database_connected?: boolean;
   detail?: string;
+}
+
+export interface RegistryModelItem {
+  version: string;
+  model_name: string;
+  algorithm: string;
+  artifact_path: string;
+  threshold: number;
+  val_roc_auc: number | null;
+  val_pr_auc: number | null;
+  val_ece: number | null;
+  val_recall: number | null;
+  is_active: boolean;
+}
+
+export interface LivePerformanceResponse {
+  labeled_count: number;
+  unlabeled_count: number;
+  accuracy: number | null;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+  brier_score: number | null;
+  confusion_matrix: {
+    tp: number;
+    fp: number;
+    tn: number;
+    fn: number;
+  };
+  per_model_breakdown: Array<{
+    model_version: string;
+    labeled_count: number;
+    accuracy: number;
+    recall: number;
+    precision: number;
+    brier_score: number;
+  }>;
+}
+
+export interface DriftReportResponse {
+  status: "insufficient_data" | "healthy" | "drift_alert";
+  live_sample_size: number;
+  min_recommended_samples: number;
+  numeric_drift: Record<
+    string,
+    {
+      ref_mean: number;
+      live_mean: number;
+      mean_shift_z: number;
+      psi: number;
+      status: string;
+    }
+  >;
+  categorical_drift: Record<
+    string,
+    {
+      max_proportion_shift: number;
+      status: string;
+    }
+  >;
+  prediction_drift: {
+    ref_mean_probability?: number;
+    live_mean_probability?: number;
+    prob_shift?: number;
+    ref_positive_rate?: number;
+    live_positive_rate?: number;
+    positive_rate_shift?: number;
+    status?: string;
+  };
+  retrain_recommended: boolean;
+}
+
+export interface ClientUsageSummary {
+  client_id: number;
+  client_name: string;
+  total_requests: number;
+  total_predictions: number;
+  error_requests: number;
+  avg_latency_ms: number;
+}
+
+export interface APIKeyMetadataItem {
+  key_id: number;
+  client_id: number;
+  client_name: string;
+  key_prefix: string;
+  label: string;
+  is_active: boolean;
+  created_at: string;
+  revoked_at: string | null;
+  last_used_at: string | null;
+}
+
+export interface CreateAPIKeyResponse {
+  key_id: number;
+  client_id: number;
+  client_name: string;
+  key_prefix: string;
+  raw_api_key: string;
+  label: string;
+  created_at: string;
+}
+
+export interface AdminPredictionItem {
+  request_id: string;
+  client_name: string;
+  model_version: string;
+  predicted_churn: "Yes" | "No";
+  churn_probability: number;
+  threshold_used: number;
+  actual_churn: "Yes" | "No" | null;
+  outcome_recorded_at: string | null;
+  latency_ms: number;
+  feature_summary: {
+    Contract?: string;
+    InternetService?: string;
+    tenure?: number;
+    MonthlyCharges?: number;
+  };
+  created_at: string;
 }
 
 export const OPERATING_THRESHOLD = 0.11;

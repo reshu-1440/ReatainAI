@@ -85,6 +85,8 @@ class PredictionRecord(Base):
     latency_ms: Mapped[float] = mapped_column(Float, nullable=False)
     # Stores anonymized non-PII summary attributes (e.g., Contract, tenure, MonthlyCharges)
     feature_summary_json: Mapped[str] = mapped_column(Text, nullable=False)
+    actual_churn: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    outcome_recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False, index=True)
 
     client: Mapped["Client"] = relationship("Client", back_populates="predictions")

@@ -63,6 +63,7 @@ class PredictionPayload(BaseModel):
 
     churn: Literal["Yes", "No"]
     churn_probability: float = Field(ge=0.0, le=1.0)
+    threshold_used: float | None = None
 
 
 class PredictionResponse(BaseModel):
@@ -100,6 +101,7 @@ class HealthResponse(BaseModel):
     status: Literal["healthy", "degraded"]
     model_loaded: bool
     model_version: str | None
+    active_threshold: float | None = None
     database_connected: bool
 
 
@@ -146,3 +148,75 @@ class UsageReportResponse(BaseModel):
     """Global API usage response for administrators."""
 
     clients: list[ClientUsageSummary]
+
+
+class APIKeyMetadataItem(BaseModel):
+    """Safe API key metadata for admin governance (never includes hashes or secrets)."""
+
+    key_id: int
+    client_id: int
+    client_name: str
+    key_prefix: str
+    label: str
+    is_active: bool
+    created_at: datetime
+    revoked_at: datetime | None
+    last_used_at: datetime | None
+
+
+class RegistryModelItem(BaseModel):
+    """Registered ML model metadata & benchmark summary."""
+
+    version: str
+    model_name: str
+    algorithm: str
+    artifact_path: str
+    threshold: float
+    val_roc_auc: float | None = None
+    val_pr_auc: float | None = None
+    val_ece: float | None = None
+    val_recall: float | None = None
+    is_active: bool
+
+
+class ActivateModelRequest(BaseModel):
+    """Admin request to switch active model version and/or operating threshold."""
+
+    version: str = Field(min_length=1, max_length=32)
+    threshold: float | None = Field(default=None, ge=0.05, le=0.95)
+
+
+class RecordOutcomeRequest(BaseModel):
+    """Record actual observed ground-truth customer outcome for live accuracy tracking."""
+
+    actual_churn: Literal["Yes", "No"]
+
+
+class AdminPredictionItem(BaseModel):
+    """Admin prediction row including optional delayed ground-truth outcome."""
+
+    request_id: str
+    client_name: str
+    model_version: str
+    predicted_churn: Literal["Yes", "No"]
+    churn_probability: float
+    threshold_used: float
+    actual_churn: Literal["Yes", "No"] | None
+    outcome_recorded_at: datetime | None
+    latency_ms: float
+    feature_summary: dict
+    created_at: datetime
+
+
+class LivePerformanceResponse(BaseModel):
+    """Realized production accuracy & calibration computed from ground-truth outcomes."""
+
+    labeled_count: int
+    unlabeled_count: int
+    accuracy: float | None
+    precision: float | None
+    recall: float | None
+    f1: float | None
+    brier_score: float | None
+    confusion_matrix: dict[str, int]
+    per_model_breakdown: list[dict]

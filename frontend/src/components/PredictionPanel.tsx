@@ -16,6 +16,8 @@ interface PredictionPanelProps {
   features: CustomerFeatures;
   error: string | null;
   isLoading: boolean;
+  activeModelVersion?: string | null;
+  activeThreshold?: number | null;
 }
 
 function getObservedRiskSignals(features: CustomerFeatures): string[] {
@@ -50,7 +52,13 @@ export function PredictionPanel({
   features,
   error,
   isLoading,
+  activeModelVersion,
+  activeThreshold,
 }: PredictionPanelProps) {
+  const effectiveThreshold =
+    result?.prediction.threshold_used ?? activeThreshold ?? OPERATING_THRESHOLD;
+  const effectiveVersion =
+    result?.model_version ?? activeModelVersion ?? "1.0.0";
   if (error) {
     return (
       <aside className="card result-card sticky-panel">
@@ -93,12 +101,12 @@ export function PredictionPanel({
           </p>
           <div className="model-specs">
             <div className="spec-row">
-              <span>Champion Model</span>
-              <span className="mono">XGBoost Tuned v1.0.0</span>
+              <span>Active Model</span>
+              <span className="mono">v{effectiveVersion}</span>
             </div>
             <div className="spec-row">
               <span>Decision Threshold</span>
-              <span className="mono">{(OPERATING_THRESHOLD * 100).toFixed(1)}%</span>
+              <span className="mono">{(effectiveThreshold * 100).toFixed(1)}%</span>
             </div>
             <div className="spec-row">
               <span>Test Calibration (ECE)</span>
@@ -116,11 +124,11 @@ export function PredictionPanel({
 
   const prob = result.prediction.churn_probability;
   const probPct = (prob * 100).toFixed(2);
-  const thresholdPct = OPERATING_THRESHOLD * 100;
+  const thresholdPct = effectiveThreshold * 100;
   const isChurn = result.prediction.churn === "Yes";
 
   const tier =
-    prob >= 0.5 ? "high" : prob >= OPERATING_THRESHOLD ? "watch" : "low";
+    prob >= 0.5 ? "high" : isChurn || prob >= effectiveThreshold ? "watch" : "low";
 
   const tierMeta = {
     high: {
@@ -131,8 +139,7 @@ export function PredictionPanel({
     },
     watch: {
       label: "Elevated Watch Tier",
-      action:
-        "Above the 11.0% cost-optimal threshold. Send low-cost check-in or add-on bundle nudge.",
+      action: `Above the ${thresholdPct.toFixed(1)}% operating threshold. Send low-cost check-in or add-on bundle nudge.`,
       icon: <AlertTriangle size={18} />,
     },
     low: {
@@ -180,7 +187,6 @@ export function PredictionPanel({
         </div>
         <div className="gauge-scale mono">
           <span>0%</span>
-          <span>11% cutoff</span>
           <span>50%</span>
           <span>100%</span>
         </div>

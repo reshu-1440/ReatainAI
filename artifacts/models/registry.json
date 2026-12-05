@@ -1,0 +1,40 @@
+{
+  "models": [
+    {
+      "version": "1.0.0",
+      "model_name": "RET-022_XGBoost_Tuned",
+      "algorithm": "XGBoost Classifier (Tuned)",
+      "artifact_path": "artifacts/retainai_model_v1.joblib",
+      "default_threshold": 0.11,
+      "val_roc_auc": 0.851,
+      "val_pr_auc": 0.656,
+      "val_ece": 0.0166,
+      "val_recall": 0.9571,
+      "is_default": true
+    },
+    {
+      "version": "1.0.0-logreg",
+      "model_name": "RET-018_LogReg_Default",
+      "algorithm": "Logistic Regression (L2)",
+      "artifact_path": "artifacts/models/retainai_logreg_v1.joblib",
+      "default_threshold": 0.16,
+      "val_roc_auc": 0.8455,
+      "val_pr_auc": 0.6301,
+      "val_ece": 0.0261,
+      "val_recall": 0.9179,
+      "is_default": false
+    },
+    {
+      "version": "1.0.0-rf",
+      "model_name": "RET-022_RandomForest_Tuned",
+      "algorithm": "Random Forest (Balanced)",
+      "artifact_path": "artifacts/models/retainai_rf_v1.joblib",
+      "default_threshold": 0.3,
+      "val_roc_auc": 0.847,
+      "val_pr_auc": 0.6344,
+      "val_ece": 0.1461,
+      "val_recall": 0.9393,
+      "is_default": false
+    }
+  ]
+}

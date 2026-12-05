@@ -78,6 +78,11 @@ if not exist "artifacts\reference_profile_v1.json" (
     ".venv\Scripts\python.exe" -m src.monitoring.drift
     if errorlevel 1 exit /b 1
 )
+if not exist "artifacts\models\registry.json" (
+    echo       Packaging multi-model registry...
+    ".venv\Scripts\python.exe" -m src.package_registry
+    if errorlevel 1 exit /b 1
+)
 echo       ML artifacts verified.
 
 REM 7. Apply database migrations (non-fatal warning if Postgres is not running yet)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 import json
 import logging
+from pathlib import Path
 import time
 from typing import Optional
 
@@ -17,15 +18,21 @@ from src.api.config import Settings, get_settings
 from src.api.database import Base, create_db_engine, create_session_factory, get_db_dependency
 from src.api.models import APIKey, APIUsageLog, Client, ModelVersion, PredictionRecord, utc_now
 from src.api.schemas import (
+    ActivateModelRequest,
+    AdminPredictionItem,
+    APIKeyMetadataItem,
     ClientUsageSummary,
     CreateAPIKeyRequest,
     CreateAPIKeyResponse,
     CustomerPredictionRequest,
     HealthResponse,
+    LivePerformanceResponse,
     PredictionHistoryItem,
     PredictionHistoryListResponse,
     PredictionPayload,
     PredictionResponse,
+    RecordOutcomeRequest,
+    RegistryModelItem,
     RevokeAPIKeyResponse,
     UsageReportResponse,
 )
@@ -68,6 +75,14 @@ def create_app(
     serving_service = ModelServingService(settings.model_artifact_path)
     rate_limiter = SlidingWindowRateLimiter(settings.rate_limit_per_minute)
 
+    REGISTRY_FILE = Path("artifacts/models/registry.json")
+
+    def load_registry_metadata() -> dict[str, dict]:
+        if not REGISTRY_FILE.exists():
+            return {}
+        data = json.loads(REGISTRY_FILE.read_text(encoding="utf-8"))
+        return {item["version"]: item for item in data.get("models", [])}
+
     def ensure_model_version_row(db: Session) -> ModelVersion:
         """Ensure the active model artifact has a corresponding model_versions row."""
         mv = (
@@ -80,13 +95,33 @@ def create_app(
                 version=serving_service.model_version,
                 algorithm=serving_service.model_name,
                 threshold=serving_service.threshold,
-                artifact_path=str(settings.model_artifact_path),
+                artifact_path=str(serving_service.artifact_path),
                 is_active=True,
             )
             db.add(mv)
             db.commit()
             db.refresh(mv)
         return mv
+
+    def sync_registry_rows(db: Session) -> None:
+        """Seed packaged models from registry.json into model_versions if not yet present."""
+        ensure_model_version_row(db)
+        reg = load_registry_metadata()
+        for ver, item in reg.items():
+            if not Path(item["artifact_path"]).exists():
+                continue
+            existing = db.query(ModelVersion).filter(ModelVersion.version == ver).first()
+            if existing is None:
+                db.add(
+                    ModelVersion(
+                        version=ver,
+                        algorithm=item["algorithm"],
+                        threshold=float(item["default_threshold"]),
+                        artifact_path=item["artifact_path"],
+                        is_active=(ver == serving_service.model_version),
+                    )
+                )
+        db.commit()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -95,7 +130,7 @@ def create_app(
         try:
             serving_service.load()
             with session_factory() as db:
-                ensure_model_version_row(db)
+                sync_registry_rows(db)
             logger.info(
                 "Loaded model version=%s threshold=%.2f",
                 serving_service.model_version,
@@ -201,6 +236,7 @@ def create_app(
             status="healthy" if healthy else "degraded",
             model_loaded=model_ok,
             model_version=serving_service.model_version if model_ok else None,
+            active_threshold=round(serving_service.threshold, 4) if model_ok else None,
             database_connected=db_ok,
         )
         if not healthy:
@@ -255,6 +291,7 @@ def create_app(
             prediction=PredictionPayload(
                 churn=result["churn"],
                 churn_probability=result["churn_probability"],
+                threshold_used=result["threshold_used"],
             ),
             model_version=result["model_version"],
             status="success",
@@ -495,6 +532,265 @@ def create_app(
         probs = [float(r.churn_probability) for r in rows]
         labels = [str(r.predicted_churn) for r in rows]
         return evaluate_drift(summaries, probs, labels)
+
+    @app.get(
+        "/api/v1/admin/api-keys",
+        response_model=list[APIKeyMetadataItem],
+        dependencies=[Depends(require_admin_key)],
+        tags=["Admin"],
+    )
+    def list_api_keys(db: Session = Depends(get_db)):
+        rows = (
+            db.query(APIKey)
+            .order_by(APIKey.created_at.desc())
+            .all()
+        )
+        return [
+            APIKeyMetadataItem(
+                key_id=k.id,
+                client_id=k.client_id,
+                client_name=k.client.name,
+                key_prefix=k.key_prefix,
+                label=k.label,
+                is_active=k.is_active,
+                created_at=k.created_at,
+                revoked_at=k.revoked_at,
+                last_used_at=k.last_used_at,
+            )
+            for k in rows
+        ]
+
+    @app.get(
+        "/api/v1/admin/models",
+        response_model=list[RegistryModelItem],
+        dependencies=[Depends(require_admin_key)],
+        tags=["Admin"],
+    )
+    def list_registry_models(db: Session = Depends(get_db)):
+        sync_registry_rows(db)
+        reg = load_registry_metadata()
+        rows = db.query(ModelVersion).order_by(ModelVersion.id.asc()).all()
+        items: list[RegistryModelItem] = []
+        active_ver = serving_service.model_version if serving_service.is_loaded else None
+        for r in rows:
+            meta = reg.get(r.version, {})
+            is_cur = r.version == active_ver
+            items.append(
+                RegistryModelItem(
+                    version=r.version,
+                    model_name=meta.get("model_name", r.algorithm),
+                    algorithm=r.algorithm,
+                    artifact_path=r.artifact_path,
+                    threshold=round(serving_service.threshold, 4) if is_cur else r.threshold,
+                    val_roc_auc=meta.get("val_roc_auc"),
+                    val_pr_auc=meta.get("val_pr_auc"),
+                    val_ece=meta.get("val_ece"),
+                    val_recall=meta.get("val_recall"),
+                    is_active=is_cur,
+                )
+            )
+        return items
+
+    @app.post(
+        "/api/v1/admin/models/activate",
+        response_model=RegistryModelItem,
+        dependencies=[Depends(require_admin_key)],
+        tags=["Admin"],
+    )
+    def activate_model(body: ActivateModelRequest, db: Session = Depends(get_db)):
+        sync_registry_rows(db)
+        target = db.query(ModelVersion).filter(ModelVersion.version == body.version).first()
+        if target is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Model version '{body.version}' not found in registry.",
+            )
+
+        try:
+            if serving_service.is_loaded and serving_service.model_version == target.version:
+                if body.threshold is not None:
+                    serving_service.set_threshold(body.threshold)
+            else:
+                serving_service.switch_model(Path(target.artifact_path), body.threshold)
+        except ModelLoadError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Failed to activate model: {exc}",
+            ) from exc
+
+        new_threshold = round(serving_service.threshold, 4)
+        db.query(ModelVersion).update({ModelVersion.is_active: False})
+        target.is_active = True
+        target.threshold = new_threshold
+        db.commit()
+        db.refresh(target)
+
+        reg = load_registry_metadata()
+        meta = reg.get(target.version, {})
+        logger.info("Activated model version=%s threshold=%.2f", target.version, new_threshold)
+        return RegistryModelItem(
+            version=target.version,
+            model_name=meta.get("model_name", target.algorithm),
+            algorithm=target.algorithm,
+            artifact_path=target.artifact_path,
+            threshold=new_threshold,
+            val_roc_auc=meta.get("val_roc_auc"),
+            val_pr_auc=meta.get("val_pr_auc"),
+            val_ece=meta.get("val_ece"),
+            val_recall=meta.get("val_recall"),
+            is_active=True,
+        )
+
+    @app.get(
+        "/api/v1/admin/predictions",
+        response_model=list[AdminPredictionItem],
+        dependencies=[Depends(require_admin_key)],
+        tags=["Admin"],
+    )
+    def admin_list_predictions(
+        limit: int = Query(default=50, ge=1, le=200),
+        db: Session = Depends(get_db),
+    ):
+        rows = (
+            db.query(PredictionRecord)
+            .order_by(PredictionRecord.created_at.desc())
+            .limit(limit)
+            .all()
+        )
+        return [
+            AdminPredictionItem(
+                request_id=r.id,
+                client_name=r.client.name,
+                model_version=r.model_version.version,
+                predicted_churn=r.predicted_churn,
+                churn_probability=r.churn_probability,
+                threshold_used=r.threshold_used,
+                actual_churn=r.actual_churn,
+                outcome_recorded_at=r.outcome_recorded_at,
+                latency_ms=r.latency_ms,
+                feature_summary=json.loads(r.feature_summary_json),
+                created_at=r.created_at,
+            )
+            for r in rows
+        ]
+
+    @app.patch(
+        "/api/v1/admin/predictions/{prediction_id}/outcome",
+        response_model=AdminPredictionItem,
+        dependencies=[Depends(require_admin_key)],
+        tags=["Admin"],
+    )
+    def record_prediction_outcome(
+        prediction_id: str,
+        body: RecordOutcomeRequest,
+        db: Session = Depends(get_db),
+    ):
+        record = (
+            db.query(PredictionRecord)
+            .filter(PredictionRecord.id == prediction_id)
+            .first()
+        )
+        if record is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Prediction record not found.",
+            )
+        record.actual_churn = body.actual_churn
+        record.outcome_recorded_at = utc_now()
+        db.commit()
+        db.refresh(record)
+        return AdminPredictionItem(
+            request_id=record.id,
+            client_name=record.client.name,
+            model_version=record.model_version.version,
+            predicted_churn=record.predicted_churn,
+            churn_probability=record.churn_probability,
+            threshold_used=record.threshold_used,
+            actual_churn=record.actual_churn,
+            outcome_recorded_at=record.outcome_recorded_at,
+            latency_ms=record.latency_ms,
+            feature_summary=json.loads(record.feature_summary_json),
+            created_at=record.created_at,
+        )
+
+    @app.get(
+        "/api/v1/admin/performance",
+        response_model=LivePerformanceResponse,
+        dependencies=[Depends(require_admin_key)],
+        tags=["Admin"],
+    )
+    def get_live_performance(db: Session = Depends(get_db)):
+        all_rows = db.query(PredictionRecord).all()
+        labeled = [r for r in all_rows if r.actual_churn in ("Yes", "No")]
+        unlabeled_count = len(all_rows) - len(labeled)
+
+        if not labeled:
+            return LivePerformanceResponse(
+                labeled_count=0,
+                unlabeled_count=unlabeled_count,
+                accuracy=None,
+                precision=None,
+                recall=None,
+                f1=None,
+                brier_score=None,
+                confusion_matrix={"tp": 0, "fp": 0, "tn": 0, "fn": 0},
+                per_model_breakdown=[],
+            )
+
+        def calc_stats(subset: list[PredictionRecord]) -> dict:
+            tp = sum(1 for r in subset if r.predicted_churn == "Yes" and r.actual_churn == "Yes")
+            fp = sum(1 for r in subset if r.predicted_churn == "Yes" and r.actual_churn == "No")
+            tn = sum(1 for r in subset if r.predicted_churn == "No" and r.actual_churn == "No")
+            fn = sum(1 for r in subset if r.predicted_churn == "No" and r.actual_churn == "Yes")
+            n = len(subset)
+            acc = (tp + tn) / n
+            prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+            rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+            f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+            brier = sum(
+                (float(r.churn_probability) - (1.0 if r.actual_churn == "Yes" else 0.0)) ** 2
+                for r in subset
+            ) / n
+            return {
+                "count": n,
+                "accuracy": round(acc, 4),
+                "precision": round(prec, 4),
+                "recall": round(rec, 4),
+                "f1": round(f1, 4),
+                "brier_score": round(brier, 4),
+                "cm": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
+            }
+
+        overall = calc_stats(labeled)
+        by_ver: dict[str, list[PredictionRecord]] = {}
+        for r in labeled:
+            by_ver.setdefault(r.model_version.version, []).append(r)
+
+        breakdown = []
+        for ver, sub in sorted(by_ver.items()):
+            s = calc_stats(sub)
+            breakdown.append(
+                {
+                    "model_version": ver,
+                    "labeled_count": s["count"],
+                    "accuracy": s["accuracy"],
+                    "recall": s["recall"],
+                    "precision": s["precision"],
+                    "brier_score": s["brier_score"],
+                }
+            )
+
+        return LivePerformanceResponse(
+            labeled_count=overall["count"],
+            unlabeled_count=unlabeled_count,
+            accuracy=overall["accuracy"],
+            precision=overall["precision"],
+            recall=overall["recall"],
+            f1=overall["f1"],
+            brier_score=overall["brier_score"],
+            confusion_matrix=overall["cm"],
+            per_model_breakdown=breakdown,
+        )
 
     return app
 
