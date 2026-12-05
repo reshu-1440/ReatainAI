@@ -46,7 +46,7 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 | **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Completed** |
 | **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Completed** |
 | **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Completed (Local Config & Monitoring Tested; Live Docker Daemon/Cloud Pending)** |
-| **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Next Up (Not Started)** |
+| **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Completed** |
 
 ---
 
@@ -104,8 +104,12 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - Verified `docker compose config --quiet` (`True`) and **`27/27` pytest cases passing (`6.69s`)**. *(Note: Docker Desktop engine was stopped during execution, so live `docker compose up --build` and external cloud deployment remain pending user environment.)*
   - Docs: `docs/RET-045_to_RET-047_Deployment_Architecture.md`, `docs/RET-048_to_RET-049_Monitoring_and_Drift.md`.
 
+- **Completed Sprint 9 Final Docs & Handover:**
+  - `README.md` — full project overview, verified metrics, architecture, quickstarts, and documentation index.
+  - `docs/RET-050_API_Developer_Guide.md`, `docs/RET-051_Technical_and_Maintenance_Guide.md`, `docs/RET-052_Final_Client_Handover.md`.
+
 ---
 
-## 5. Immediate Next Step (When Resuming)
+## 5. Project Status Summary
 
-Start **Sprint 9 — Ticket `RET-050` through `RET-052`**: write the final API Developer Documentation, Technical/Maintenance Runbook, comprehensive project `README.md`, and Final Client Handover Package.
+All 10 Sprints (**Sprint 0 through Sprint 9**, tickets `RET-001` through `RET-052`) are complete and verified (`27/27` pytest cases passing, `tsc && vite build` passing, `docker compose config` valid). Live `docker compose up --build -d` and external cloud hosting remain ready for execution once Docker Desktop Engine and target cloud credentials are active.
