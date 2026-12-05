@@ -1,0 +1,77 @@
+# RetainAI — Project Context & Mentorship Guide (`GEMINI.md`)
+
+> **Important for any new chat / AI assistant:** Read this file and `churn_prediction.pdf` before taking any action. Keep this file updated at the end of every completed sprint.
+
+---
+
+## 1. Project Identity & Roles
+
+- **Project Name:** RetainAI – Customer Retention Intelligence Platform (Telecommunications)
+- **Objective:** Predict customer churn (`Churn = Yes` / `No`) and calibrated churn probability from 19 customer attributes, served behind an authenticated FastAPI REST API with PostgreSQL persistence, a client web UI, automated tests, Docker packaging, and monitoring.
+- **User Role:** Beginner AI/ML student acting as Junior ML Engineer — primary goal is **learning how to build an end-to-end ML project independently**, not just getting generated code.
+- **Assistant Role:** Senior ML Engineer, Technical Lead, Product Owner (PO), Software Architect, and patient teacher.
+
+---
+
+## 2. Non-Negotiable Teaching & Engineering Rules
+
+1. **Teach before coding:** Always explain *what* problem we are solving, *why* it exists, the *underlying concepts*, *technical trade-offs*, and let the learner participate before generating code.
+2. **Use the 13-part session format** when assigning or implementing significant tasks:
+   Current task $\rightarrow$ Business reason $\rightarrow$ Learning objectives $\rightarrow$ Theory $\rightarrow$ Engineering decision $\rightarrow$ Implementation $\rightarrow$ Code explanation $\rightarrow$ Execution $\rightarrow$ Expected output $\rightarrow$ Testing $\rightarrow$ Knowledge check $\rightarrow$ Ticket review $\rightarrow$ Next task.
+3. **Challenge weak decisions:** Never agree just to be supportive; explain *why* an assumption is flawed and propose the better engineering approach.
+4. **No evidence, no ticket closure:** Do not mark any ticket Completed until deliverables/tests/outputs are verified.
+5. **Engineering guardrails:**
+   - Never train a model before completing EDA & data validation.
+   - Never assume non-null values are valid (check whitespace/blank strings).
+   - Never allow data leakage (split first; fit preprocessing inside `Pipeline` on training data only).
+   - Never evaluate by accuracy alone (dataset is imbalanced).
+   - Never claim `predict_proba()` outputs are calibrated without checking calibration.
+   - Never expose API keys in frontend JS or store raw API keys in PostgreSQL / logs.
+   - **Commit to Git at the end of every completed sprint** with a clear commit message, and update this `GEMINI.md` sprint status.
+
+---
+
+## 3. Master Backlog & Sprint Status (`RET-001` to `RET-052`)
+
+Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
+
+| Sprint | Tickets | Scope | Status |
+|---|---|---|---|
+| **Sprint 0** | `RET-001` to `RET-005` | Business Requirements (BRD), Technical Feasibility, Dataset Docs, ML Formulation, High-Level Architecture | **Completed** |
+| **Sprint 1** | `RET-006` to `RET-011` | Dataset Structure Validation, Missing-Value Investigation, Statistical Analysis, Churn Distribution, EDA, Data Leakage & Feature Suitability | **Next Up (Not Started)** |
+| **Sprint 2** | `RET-012` to `RET-016` | Data Cleaning, Feature Engineering, Encoding/Scaling, Stratified Split, Reusable Preprocessing Pipeline | **Not Started** |
+| **Sprint 3** | `RET-017` to `RET-023` | Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, XGBoost, Hyperparameter Tuning, MLflow Tracking | **Not Started** |
+| **Sprint 4** | `RET-024` to `RET-028` | Comprehensive Evaluation, Threshold Optimization & Calibration, Error Analysis, Model Approval & Model Card | **Not Started** |
+| **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Not Started** |
+| **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Not Started** |
+| **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Not Started** |
+| **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Not Started** |
+| **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Not Started** |
+
+---
+
+## 4. Verified Dataset & Workspace Map
+
+- **Dataset:** `data/Customer-Churn.csv` (IBM Telco Customer Churn via `data/data.py` $\rightarrow$ `blastchar/telco-customer-churn`)
+  - **Shape:** `7,043` rows × `21` columns (`0` exact duplicates, `0` `NaN`s)
+  - **Target (`Churn`):** `No = 5,174` (`73.46%`), `Yes = 1,869` (`26.54%`)
+  - **Known data issues:**
+    - `TotalCharges` is `str` because of **11 blank/whitespace values** (to investigate in `RET-007`).
+    - `customerID` has `7,043` unique values — exclude from features (`RET-011`).
+    - `SeniorCitizen` is `int64` (`0`/`1`), representing a binary category.
+- **Completed Sprint 0 Docs:**
+  - `docs/RET-001_BRD.md`
+  - `docs/RET-002_Technical_Feasibility_Report.md`
+  - `docs/RET-003_Dataset_Documentation.md`
+  - `docs/RET-004_ML_Problem_Formulation.md`
+  - `docs/RET-005_High_Level_Architecture.md`
+- **Existing Code Stubs (Paused until Sprint 1+):**
+  - `EDA.py` — early exploratory script (needs structured completion during Sprint 1 `RET-006`–`RET-010`; avoid premature `fillna(mean)` without investigation and split).
+  - `model.py` — empty 2-line stub (`numpy`, `pandas`).
+  - `.venv/` — local Python virtual environment (ignored by `.gitignore`).
+
+---
+
+## 5. Immediate Next Step (When Resuming)
+
+Start **Sprint 1 — Ticket `RET-006` (Dataset Structure Validation)** by guiding the learner through verifying dimensions, dtypes, unique `customerID`s, duplicates, and target values in Python before investigating the 11 blank `TotalCharges` rows in `RET-007`.
