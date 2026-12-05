@@ -38,8 +38,8 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 | Sprint | Tickets | Scope | Status |
 |---|---|---|---|
 | **Sprint 0** | `RET-001` to `RET-005` | Business Requirements (BRD), Technical Feasibility, Dataset Docs, ML Formulation, High-Level Architecture | **Completed** |
-| **Sprint 1** | `RET-006` to `RET-011` | Dataset Structure Validation, Missing-Value Investigation, Statistical Analysis, Churn Distribution, EDA, Data Leakage & Feature Suitability | **Next Up (Not Started)** |
-| **Sprint 2** | `RET-012` to `RET-016` | Data Cleaning, Feature Engineering, Encoding/Scaling, Stratified Split, Reusable Preprocessing Pipeline | **Not Started** |
+| **Sprint 1** | `RET-006` to `RET-011` | Dataset Structure Validation, Missing-Value Investigation, Statistical Analysis, Churn Distribution, EDA, Data Leakage & Feature Suitability | **Completed** |
+| **Sprint 2** | `RET-012` to `RET-016` | Data Cleaning, Feature Engineering, Encoding/Scaling, Stratified Split, Reusable Preprocessing Pipeline | **Next Up (Not Started)** |
 | **Sprint 3** | `RET-017` to `RET-023` | Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, XGBoost, Hyperparameter Tuning, MLflow Tracking | **Not Started** |
 | **Sprint 4** | `RET-024` to `RET-028` | Comprehensive Evaluation, Threshold Optimization & Calibration, Error Analysis, Model Approval & Model Card | **Not Started** |
 | **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Not Started** |
@@ -65,8 +65,11 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - `docs/RET-003_Dataset_Documentation.md`
   - `docs/RET-004_ML_Problem_Formulation.md`
   - `docs/RET-005_High_Level_Architecture.md`
-- **Existing Code Stubs (Paused until Sprint 1+):**
-  - `EDA.py` — early exploratory script (needs structured completion during Sprint 1 `RET-006`–`RET-010`; avoid premature `fillna(mean)` without investigation and split).
+- **Completed Sprint 1 Docs & Code:**
+  - `src/eda_analysis.py` & `EDA.py` — reproducible validation, statistical profiling, segment churn analysis, and plot generation (`reports/figures/*.png`).
+  - `docs/RET-006_Data_Validation_Report.md` through `docs/RET-011_Feature_Suitability_Report.md`
+  - **Key verified finding (`RET-007`):** All 11 blank `TotalCharges` rows have `tenure == 0` and `Churn == "No"` (exact 1:1 match with `tenure == 0` rows). Approved treatment: coerce to `float64` and set `TotalCharges = 0.0` where `tenure == 0` in Sprint 2.
+- **Existing Code Stubs:**
   - `model.py` — empty 2-line stub (`numpy`, `pandas`).
   - `.venv/` — local Python virtual environment (ignored by `.gitignore`).
 
@@ -74,4 +77,4 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 
 ## 5. Immediate Next Step (When Resuming)
 
-Start **Sprint 1 — Ticket `RET-006` (Dataset Structure Validation)** by guiding the learner through verifying dimensions, dtypes, unique `customerID`s, duplicates, and target values in Python before investigating the 11 blank `TotalCharges` rows in `RET-007`.
+Start **Sprint 2 — Ticket `RET-012` (Data Cleaning)** and build the clean, leakage-free stratified train/validation/test split (`RET-015`), feature engineering (`RET-013`), and reusable `scikit-learn` `ColumnTransformer` + `Pipeline` (`RET-014`, `RET-016`).
