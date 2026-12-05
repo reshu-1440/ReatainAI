@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/bff/:path*",
-      "destination": "https://REPLACE_WITH_YOUR_RENDER_URL.onrender.com/bff/:path*"
+      "destination": "https://reatainai.onrender.com"
     },
     {
       "source": "/(.*)",
