@@ -29,7 +29,16 @@ flowchart LR
 
 ## Quickstart
 
-### 1. Run Automated Verification (Tests & Frontend Build)
+### 1. First-Time Windows Setup & One-Click Launch
+```powershell
+# First time after cloning: creates .venv, installs Python & npm deps, checks ML artifacts & DB
+.\setup.bat
+
+# Every day: verifies prerequisites/artifacts (auto-runs setup if missing) and launches all 3 services
+.\start.bat
+```
+
+### 2. Run Automated Verification (Tests & Frontend Build)
 ```powershell
 .\.venv\Scripts\pytest.exe -v
 npm run --prefix frontend build

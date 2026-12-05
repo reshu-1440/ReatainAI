@@ -1,0 +1,5 @@
+-r requirements-prod.txt
+pytest>=8.0,<10.0
+mlflow>=3.0,<4.0
+matplotlib>=3.9,<4.0
+kagglehub>=1.0,<2.0
