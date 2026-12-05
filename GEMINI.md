@@ -42,8 +42,8 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
 | **Sprint 2** | `RET-012` to `RET-016` | Data Cleaning, Feature Engineering, Encoding/Scaling, Stratified Split, Reusable Preprocessing Pipeline | **Completed** |
 | **Sprint 3** | `RET-017` to `RET-023` | Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, XGBoost, Hyperparameter Tuning, MLflow Tracking | **Completed** |
 | **Sprint 4** | `RET-024` to `RET-028` | Comprehensive Evaluation, Threshold Optimization & Calibration, Error Analysis, Model Approval & Model Card | **Completed** |
-| **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Next Up (Not Started)** |
-| **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Not Started** |
+| **Sprint 5** | `RET-029` to `RET-034` | Backend API Spec, Model Serving, FastAPI `/predictions`, Hashed API Key Auth, PostgreSQL Schema, Usage Tracking | **Completed** |
+| **Sprint 6** | `RET-035` to `RET-038` | Frontend Design, Customer Form, API Integration, Prediction Results Dashboard | **Next Up (Not Started)** |
 | **Sprint 7** | `RET-039` to `RET-044` | Unit, API/Integration, Model Inference, Security, Performance Tests, UAT | **Not Started** |
 | **Sprint 8** | `RET-045` to `RET-049` | Dockerization, Deployment Architecture, Production Deployment, API & ML Drift Monitoring | **Not Started** |
 | **Sprint 9** | `RET-050` to `RET-052` | API Docs, Technical Docs, Final Client Handover | **Not Started** |
@@ -82,8 +82,13 @@ Full 52-ticket backlog specification lives in `churn_prediction.pdf`.
   - Approved Champion (`v1.0.0`): `RET-022_XGBoost_Tuned` at `artifacts/retainai_model_v1.joblib` + `artifacts/model_metadata_v1.json` (`test ROC-AUC = 0.8374`, `PR-AUC = 0.6628`, `Brier = 0.1382`, `ECE = 0.0325`, `Recall = 0.9181` at `threshold = 0.11`).
   - Plots `05_calibration_curve.png`, `06_threshold_business_cost.png`, `07_test_evaluation_curves.png` in `reports/figures/`; summary in `reports/sprint4_evaluation.json`; docs `docs/RET-024_*.md` through `docs/RET-028_Model_Card.md`.
 
+- **Completed Sprint 5 Backend, DB & Docs:**
+  - `src/api/` (`config.py`, `database.py`, `models.py`, `schemas.py`, `security.py`, `serving.py`, `main.py`) + `.env.example` + Alembic (`alembic.ini`, `alembic/versions/0001_initial_schema.py`).
+  - Endpoints verified via FastAPI `TestClient`: `/api/v1/health`, `/api/v1/predictions`, `/api/v1/predictions/{id}`, `/api/v1/admin/api-keys`, `/api/v1/admin/usage`, key revocation (`401`), HMAC-SHA256 hashed keys (`len=64`, never raw in DB/logs), and `0.3287` offline inference parity.
+  - `docs/RET-029_API_Specification.md`, `docs/RET-030_RET-031_Serving_and_API.md`, `docs/RET-032_Authentication_Security.md`, `docs/RET-033_RET-034_Database_and_Usage.md`.
+
 ---
 
 ## 5. Immediate Next Step (When Resuming)
 
-Start **Sprint 5 — Ticket `RET-029` through `RET-034`**: design the REST API spec, build the FastAPI backend (`POST /api/v1/predictions`, `GET /api/v1/predictions/{id}`, `GET /api/v1/health`, admin key/usage routes), implement hashed API key authentication, and build the PostgreSQL/SQLAlchemy schema & migrations.
+Start **Sprint 6 — Ticket `RET-035` through `RET-038`**: justify frontend framework (Streamlit vs. React — server-side Streamlit keeps API keys off browser JS!), design UI wireframes, build the validated 19-feature customer form, integrate with FastAPI, and display churn risk + prediction history.
